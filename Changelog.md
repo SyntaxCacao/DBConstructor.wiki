@@ -1,0 +1,50 @@
+### Version 0.1.0 (Oct 29, 2021)
+
+Initial (pre-) release
+
+**[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/2)**
+
+### Version 0.2.0 (Nov 2, 2021)
+
+* Reworked table view tab ([#55](https://github.com/SyntaxCacao/DBConstructor/issues/55), [#69](https://github.com/SyntaxCacao/DBConstructor/issues/69))
+* Added dataset detail view
+* Minor fixes
+
+**Full Changelog**: [`v0.1.0...v0.2.0`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.1.0...v0.2.0) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/3)**
+
+### Version 0.2.1 (Nov 8, 2021)
+
+* Fixed issue in dataset detail view that caused display of wrong values
+* Fixed assignee and creator filter in table view
+
+**Full Changelog:** [`v0.2.0...v0.2.1`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.2.0...v0.2.1)
+
+### Version 0.3.0 (Nov 25, 2021)
+
+* Added workflows
+* Existing datasets will now be revalidated when new columns are added or deleted ([#32](https://github.com/SyntaxCacao/DBConstructor/issues/32))
+* Fixed revalidation of referencing datasets in cases of multiple datasets referencing the same dataset
+* Fixed editing of datasets
+
+**Full Changelog:** [`v0.2.1...v0.3.0`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.2.1...v0.3.0)
+
+### Version [0.3.1](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.3.1) (Jan 5, 2022)
+
+* Invalid datasets are now ignored on export
+* Deleted datasets are now visible in table preview
+* Fixed "Restore dataset" button in dataset detail view, broken by [0fef71a](https://github.com/SyntaxCacao/DBConstructor/commit/0fef71a7f351e7803131198317e21cf16dc0e550) (since 0.3.0)
+* Improved the way internal API requests work ([#93](https://github.com/SyntaxCacao/DBConstructor/issues/93))
+
+**Full Changelog**: [`v0.3.0...v0.3.1`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.3.0...v0.3.1) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/5)**
+
+### Version [0.3.2](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.3.2) (Jan 6, 2022)
+
+* Existing datasets will now be revalidated when column definitions change ([#32](https://github.com/SyntaxCacao/DBConstructor/issues/32))
+
+**Full Changelog**: [`v0.3.1...v0.3.2`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.3.1...v0.3.2) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/6)**
+
+### Version [0.3.3](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.3.3) (Jan 19, 2022)
+
+* A default user will now be created if no users exist, so that manually inserting a first user into the database on installation is no longer necessary
+
+**Full Changelog:** [`v0.3.2...v0.3.3`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.3.2...v0.3.3)
