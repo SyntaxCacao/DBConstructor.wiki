@@ -31,7 +31,7 @@ Initial (pre-) release
 ### Version [0.3.1](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.3.1) (Jan 5, 2022)
 
 * Invalid datasets are now ignored on export
-* Deleted datasets are now visible in table preview (related to #76)
+* Deleted datasets are now visible in table preview (related to [#76](https://github.com/SyntaxCacao/DBConstructor/issues/76))
 * Fixed "Restore dataset" button in dataset detail view, broken by [0fef71a](https://github.com/SyntaxCacao/DBConstructor/commit/0fef71a7f351e7803131198317e21cf16dc0e550) (since 0.3.0)
 * Improved the way internal API requests work ([#93](https://github.com/SyntaxCacao/DBConstructor/issues/93))
 
