@@ -48,3 +48,28 @@ Initial (pre-) release
 * A default user will now be created if no users exist, so that manually inserting a first user into the database on installation is no longer necessary
 
 **Full Changelog:** [`v0.3.2...v0.3.3`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.3.2...v0.3.3)
+
+### Version [0.4.0](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.4.0) (Mar 12, 2022)
+
+* Lifted requirement to only reference tables with lower position—prohibited circular references ([#108](https://github.com/SyntaxCacao/DBConstructor/issues/108), also resolved [#34](https://github.com/SyntaxCacao/DBConstructor/issues/34), [#74](https://github.com/SyntaxCacao/DBConstructor/issues/74))
+* Added validity indicator to header on dataset page ([#86](https://github.com/SyntaxCacao/DBConstructor/issues/86))
+* Added actual dataset deletion ([#94](https://github.com/SyntaxCacao/DBConstructor/issues/94))
+* Added manual revalidation of datasets ([#83](https://github.com/SyntaxCacao/DBConstructor/issues/83))
+
+**Full Changelog**: [`v0.3.3...v0.4.0`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.3.3...v0.4.0) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/4)**
+
+### Version [0.4.1](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.4.1) (Mar 14, 2022)
+
+Fixed an error in the export process caused by the previous version.
+
+**Full Changelog**: [`v0.4.0...v0.4.1`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.4.0...v0.4.1)
+
+### Version [0.4.2](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.4.2) (April 4, 2022)
+
+* Fixed issue preventing workflow execution, broken by [2f9f0d1](https://github.com/SyntaxCacao/DBConstructor/commit/2f9f0d16fae8876bb7802021b2466b1e19693cd5) (since 0.4.0)
+* Fixed wavy text-decoration on Chrome and iOS Safari which is used to highlight invalid input ([#62](https://github.com/SyntaxCacao/DBConstructor/issues/62))
+* Changed markdown parsing process so that inline code won't be impaired by underscores or other markup characters
+* Fixed issue with column name validation
+* Fixed issue that caused numbers greater than -1 and smaller than 0 to not be recognized as decimal numbers when validating input
+
+**Full Changelog**: [`v0.4.1...v0.4.2`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.4.1...v0.4.2) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/7)**
