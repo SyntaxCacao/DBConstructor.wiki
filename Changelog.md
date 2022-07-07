@@ -73,3 +73,25 @@ Fixed an error in the export process caused by the previous version.
 * Fixed issue that caused numbers greater than -1 and smaller than 0 to not be recognized as decimal numbers when validating input
 
 **Full Changelog**: [`v0.4.1...v0.4.2`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.4.1...v0.4.2) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/7)**
+
+### Version [0.5.0](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.5.0) (June 7, 2022)
+
+This update requires running the database migration process as described in the readme file.
+
+* A new Markdown parser, which expands the range of supported functionality (e.g. nested lists, tables)
+* Names and labels of projects, tables, columns, selection options, workflows and workflow steps may now be up to 64 characters long
+* By default, tables are ordered alphabetically by their name—after enabling a new option now available on the project settings page, tables may now be ordered manually in the tables list (see [#74](https://github.com/SyntaxCacao/DBConstructor/issues/74))
+* Table descriptions (which may be entered on the table settings page) will now be prominently displayed above all input fields when inserting data ([#18](https://github.com/SyntaxCacao/DBConstructor/issues/18))
+* When editing a column, it is now possible to check a "hide in table preview" option, which may help increasing clarity when working with tables with a lot of columns
+* The dropdown in the dataset view now includes a "find references" link which leads to a page showing all datasets referencing a given dataset through a relational cell ([#100](https://github.com/SyntaxCacao/DBConstructor/issues/100))
+* Using the "filter" button in the dataset view, it is now possible to hide entries concerning data changes in the timeline ([#113](https://github.com/SyntaxCacao/DBConstructor/issues/113))
+* Insertion instructions can now be displayed in the dataset view by clicking the book button; managers can get faster to editing a column by clicking the new pencil button in insertion, dataset and workflow execution views
+* Numerous minor design improvements ([#51](https://github.com/SyntaxCacao/DBConstructor/issues/51), [#62](https://github.com/SyntaxCacao/DBConstructor/issues/62), [#102](https://github.com/SyntaxCacao/DBConstructor/issues/102))
+
+**Full Changelog**: [`v0.4.2...v0.5.0`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.4.2...v0.5.0) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/8)**
+
+### Version [0.5.1](https://github.com/SyntaxCacao/DBConstructor/releases/tag/v0.5.1) (July 1, 2022)
+
+Added an option to include internal IDs in exports ([#91](https://github.com/SyntaxCacao/DBConstructor/issues/91)) and fixed minor issues.
+
+**Full Changelog**: [`v0.5.0...v0.5.1`](https://github.com/SyntaxCacao/DBConstructor/compare/v0.5.0...v0.5.1) – **[Milestone](https://github.com/SyntaxCacao/DBConstructor/milestone/9)**
