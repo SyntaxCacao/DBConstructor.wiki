@@ -496,3 +496,92 @@ Response object:
   ]
 }
 ```
+
+## R example
+
+```R
+library(httr)
+library(jsonlite)
+
+.dbc_lastRequestTime <- NULL
+
+dbc_init <- function(baseURL, authKey, cooldown = 0, logging = TRUE) {
+  structure(
+    list(
+      authKey = authKey,
+      baseURL = trimws(baseURL, "right", "/"),
+      cooldown = cooldown,
+      logging = logging
+    ),
+    class = "DBC"
+  )
+}
+
+# body = FALSE = no body ; body = NULL = empty body
+dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FALSE) {
+  # cooldown
+  if (dbc$cooldown > 0 && ! is.null(.dbc_lastRequestTime)) {
+    elapsed <- difftime(Sys.time(), .dbc_lastRequestTime, units = "secs")
+    
+    if (elapsed < dbc$cooldown) {
+      Sys.sleep(dbc$cooldown - elapsed)
+    }
+  }
+  
+  # request
+  method <- toupper(method)
+  path <- trimws(path, "both", "/")
+  
+  if (path != "") {
+    path = paste(path, "/", sep = "")
+  }
+  
+  url <- paste(dbc$baseURL, "/api/", path, sep = "")
+  config <- add_headers("X-Authorization"=dbc$authKey)
+  
+  if (dbc$logging) {
+    cat(method, url, fill = TRUE)
+  }
+  
+  if (method == "GET") {
+    response <- GET(url, config, query = query)
+  } else if (method == "POST") {
+    if (! is.null(body) && body != FALSE) {
+      body <- toJSON(body)
+    }
+    
+    reponse <- POST(url, config, body = body, encode = "raw")
+  } else {
+    stop("Unknown method: ", method)
+  }
+  
+  # store time of request completion
+  .dbc_lastRequestTime <<- Sys.time()
+  
+  # check response
+  if (dbc$logging) {
+    cat(response$status_code, http_status(response$status_code)$reason, "after", trunc(response$times["total"]*1000), "ms", fill = TRUE)
+  }
+  
+  if (response$status_code != 200) {
+    #if (response$content_)
+    stop("Server did not respond with status 200")
+  }
+  
+  if (http_type(response) != "application/json") {
+    stop("Server did not respond with JSON")
+  }
+  
+  # prepare return object
+  structure(
+    list(
+      data = fromJSON(content(response, as = "text", encoding = "UTF-8")),
+      duration = response$times["total"],
+      object = response,
+      userId = response$headers$`x-user-id`,
+      version = response$headers$`x-dbc-version`
+    ),
+    class = "DBCResponse"
+  )
+}
+```
