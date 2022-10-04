@@ -500,6 +500,7 @@ Response object:
 ## R example
 
 ```R
+library(assertthat)
 library(httr)
 library(jsonlite)
 
@@ -546,7 +547,7 @@ dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FAL
   if (method == "GET") {
     response <- GET(url, config, query = query)
   } else if (method == "POST") {
-    if (! is.null(body) && body != FALSE) {
+    if (! is.null(body) && body != FALSE && ! is.string(body)) {
       body <- toJSON(body)
     }
     
