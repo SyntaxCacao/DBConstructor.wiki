@@ -550,7 +550,7 @@ dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FAL
       body <- toJSON(body)
     }
     
-    reponse <- POST(url, config, body = body, encode = "raw")
+    response <- POST(url, config, body = body, encode = "raw")
   } else {
     stop("Unknown method: ", method)
   }
