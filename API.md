@@ -12,7 +12,7 @@ Shows a greeting including the user's first name.
 
 #### Response
 
-* `greeting`: `string`
+* `greeting`: string
 
 #### Example
 
@@ -205,7 +205,7 @@ Response object:
 
 ### GET `/api/projects/{projectId}/tables/{tableId}/`
 
-Gets details on given project.
+Gets details on given table.
 
 **Permission required:** project/read
 
@@ -235,9 +235,9 @@ Response object:
 
 Gets columns in table.
 
-**Permission required:** `project/read`
+**Permission required:** project/read
 
-#### GET Parameter
+#### Query parameter
 
 * `instructions`: boolean, true if instructions should be included, default false
 
@@ -326,11 +326,11 @@ Response object:
 
 ### GET `/api/projects/{projectId}/tables/{tableId}/records/`
 
-Gets details on given project.
+Gets list of records in table.
 
 **Permission required:** project/read
 
-#### GET parameters (all optional)
+#### Query parameters (all optional)
 
 *Filters*
 
@@ -360,7 +360,7 @@ Gets details on given project.
 
 #### Response
 
-* `count`: integer, total count of 
+* `count`: integer, total count of records in the table matching the criteria specified with query parameters
 * `page`: integer
 * `pages`: integer, total number of pages, depending on `recordsPerPage` parameter
 * `records`: `list` of record `object`s with properties:
@@ -439,7 +439,7 @@ Creates one or more records.
 
 An option to abort insertion if values do not comply with validation criteria is yet to be implemented.
 
-**Permission required:** `project/write`
+**Permission required:** project/write
 
 #### Request payload
 
@@ -494,6 +494,182 @@ Response object:
     27,
     28
   ]
+}
+```
+
+### GET `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/`
+
+Gets details on given record.
+
+**Permission required:** project/read
+
+#### Response
+
+Response contains, in addition to all the attributes described for the records list request, the following:
+
+* `attachments` – List of attachment `object`s, as described in the attachments list request
+* `history` – List of `object`s reflecting the record's history with properties:
+  * `id`: integer – ID of the action
+  * `user`: user `object` with properties:
+    * `id`: integer
+    * `firstName`: string
+    * `lastName`: string
+  * `action`: string – the type of action, one of `creation`, `change`, `comment`, `flag`, `unflag`, `assignment`, `deletion`, `restoration`, `redirection_origin` (records have been redirected away from this record) and `redirection_dest` (records have been directed to this record)
+  * `data`: optional, `object` – further data depending on the type of action, yet awaiting documentation
+  * `time`: string (timestamp)
+
+### PATCH `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/`
+
+Changes a given record.
+
+Deletion means in this context, so to say, moving the record to the bin. Records that were deleted this way can be restored. For actual, permanent deletion, have a look at the `DELETE` method.
+
+**Permission required:** project/read for assigning, flagging and commenting, project/write for changing values, deleting and restoring
+
+#### Request payload
+
+Send an object with those properties you want to change, omit the others:
+
+* `relationalValues` - `object` with properties: `"{relatioanlColumnId}": {referencedRecordId}`
+* `textualValues` - `object` with properties: `"{textualColumnId}": "{value}"`
+* `flag` - `boolean`, `true` to flag, `false` to unflag
+* `assignee` - `integer`, ID of user to whom the record is to be assigned, or `null` to remove assignment
+* `comment` - `string`
+* `deleted` – `boolean`, `true` to delete, `false` to restore
+
+#### Example
+
+Request payload:
+
+```json
+{
+  "textualValues": {
+    "25": "This is a changed value"
+  },
+  "flag": true,
+  "comment": "Someone should check this!"
+}
+```
+
+### DELETE `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/`
+
+Permanently deletes a given record.
+
+**Permission required:** project/delete
+
+### GET `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/attachments/`
+
+Gets list of files attached to a given record.
+
+Note that when overwriting an existing attachment, the new attachment will inherit the attachment ID of the overwritten attachment.
+
+The attachment file itself is stored on the file system at `{DBC base directory}/tmp/attachments/{projectId}/tables/{tableId}/{recordId}/{attachmentId}`.
+
+**Permission required:** project/read
+
+#### Response
+
+Object with file names as keys and objects as values with properties:
+* `id` – `integer`
+* `uploader` – user object
+* `size` – `integer`, file size in bytes
+* `created` – `string` (timestamp), time of upload
+
+#### Example
+
+Response:
+
+```json
+{
+  "Bibliographie.pdf": {
+    "id": 6,
+    "uploader": {
+      "id": 1,
+      "firstName": "Charles",
+      "lastName": "Müller"
+    },
+    "size": 101711,
+    "created": "2022-11-13 09:16:58"
+  }
+}
+```
+
+### GET `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/attachments/{fileName}`
+
+Sends a given file for download.
+
+**Permission required:** project/read
+
+### POST `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/attachments/{fileName}`
+
+Uploads a file as file attachment.
+
+**Permission required:** project/upload
+
+#### Request
+
+Send a `multipart` form object with the file as value for a field named `file`. Note that the file name is determined by the URL. Only one file may be sent at a time. For an example in R, see below.
+
+By default, an upload will fail if an attachment with the provided name already exists for this record. To overwrite a possibly existing file, append `?overwrite=true` as a query to the URL. Project managers are permitted to overwrite files uploaded by anyone, mere participants may only overwrite files they uploaded themselves.
+
+### DELETE `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/attachments/{fileName}`
+
+Deletes a given attachment.
+
+Project managers are permitted to delete files uploaded by anyone, mere participants may only delete files they uploaded themselves.
+
+**Permission required:** project/upload
+
+### GET `/api/projects/{projectId}/tables/{tableId}/records/{recordId}/references/`
+
+Gets list of relational cells referencing a given record, ordered by table.
+
+**Permission required:** project/read
+
+#### Response
+
+* `count`: integer – number of referencing cells
+* `tables`: object with string IDs of tables as keys and objects as values with properties:
+  * `id`: integer
+  * `name`: string
+  * `label`: string
+  * `references`: list of reference objects with properties:
+    * `recordId`: integer – ID of the record holding the referencing relational value
+    * `recordValid`: boolean
+    * `columnId`: integer – ID of the column to which the referencing relational value belongs
+    * `columnName`: string
+    * `columnLabel`: string
+
+#### Example
+
+Response object:
+
+```json
+{
+  "count": 5,
+  "tables": {
+    "13": {
+      "id": 13,
+      "name": "book",
+      "label": "Buch",
+      "references": [
+        {
+          "recordId": 60,
+          "recordValid": true,
+          "columnId": 12,
+          "columnName": "author_id",
+          "columnLabel": "Autor"
+        },
+        {
+          "recordId": 56,
+          "recordValid": false,
+          "columnId": 12,
+          "columnName": "author_id",
+          "columnLabel": "Autor"
+        }
+      ]
+    }
+  }
 }
 ```
 
