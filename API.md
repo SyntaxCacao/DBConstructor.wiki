@@ -679,13 +679,23 @@ Response object:
 library(assertthat)
 library(httr)
 library(jsonlite)
+library(RCurl)
 
 .dbc_lastRequestTime <- NULL
 
-dbc_init <- function(baseURL, authKey, cooldown = 0, logging = TRUE) {
+.dbc_status <- function(response) {
+  # To fix reason displayed with status 422
+  if (response$status_code == 422) {
+    return("422 Unprocessable Entity")
+  } else {
+    return(paste(response$status_code, http_status(response$status_code)$reason))
+  }
+}
+
+dbc_init <- function(baseURL, accessToken, cooldown = 0, logging = TRUE) {
   structure(
     list(
-      authKey = authKey,
+      accessToken = accessToken,
       baseURL = trimws(baseURL, "right", "/"),
       cooldown = cooldown,
       logging = logging
@@ -695,70 +705,103 @@ dbc_init <- function(baseURL, authKey, cooldown = 0, logging = TRUE) {
 }
 
 # body = FALSE = no body ; body = NULL = empty body
-dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FALSE) {
+dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FALSE, encode = "raw", autoEncode = TRUE, returnRaw = FALSE) {
   # cooldown
   if (dbc$cooldown > 0 && ! is.null(.dbc_lastRequestTime)) {
     elapsed <- difftime(Sys.time(), .dbc_lastRequestTime, units = "secs")
-    
+
     if (elapsed < dbc$cooldown) {
       Sys.sleep(dbc$cooldown - elapsed)
     }
   }
-  
-  # request
+
+  # prepare request
   method <- toupper(method)
   path <- trimws(path, "both", "/")
-  
+
   if (path != "") {
     path = paste(path, "/", sep = "")
   }
-  
-  url <- paste(dbc$baseURL, "/api/", path, sep = "")
-  config <- add_headers("X-Authorization"=dbc$authKey)
-  
+
+  url <- paste(dbc$baseURL, "api", path, sep = "/")
+  config <- add_headers("X-Authorization"=dbc$accessToken)
+
   if (dbc$logging) {
     cat(method, url, fill = TRUE)
   }
-  
-  if (method == "GET") {
-    response <- GET(url, config, query = query)
-  } else if (method == "POST") {
-    if (! is.null(body) && body != FALSE && ! is.string(body)) {
-      body <- toJSON(body)
-    }
-    
-    response <- POST(url, config, body = body, encode = "raw")
-  } else {
-    stop("Unknown method: ", method)
+
+  if (autoEncode && ! is.null(body) && body != FALSE && ! is.string(body)) {
+    body <- toJSON(body)
   }
-  
+
+  # REQUEST
+  response <- VERB(method, url, config, query = query, body = body, encode = encode)
+
   # store time of request completion
   .dbc_lastRequestTime <<- Sys.time()
-  
+
   # check response
   if (dbc$logging) {
-    cat(response$status_code, http_status(response$status_code)$reason, "after", trunc(response$times["total"]*1000), "ms", fill = TRUE)
+    cat(.dbc_status(response), "after", trunc(response$times["total"]*1000), "ms", fill = TRUE)
   }
-  
+
   if (response$status_code != 200) {
-    #if (response$content_)
-    stop("Server did not respond with status 200")
+    if (http_type(response) == "application/json") {
+      data <- fromJSON(content(response, as = "text", encoding = "UTF-8"))
+
+      if ("message" %in% names(data)) {
+        stop(paste("Server responded with ", .dbc_status(response), ": ", data$message, sep = ""))
+      }
+    }
+
+    stop(paste("Server responded with", .dbc_status(response)))
   }
-  
-  if (http_type(response) != "application/json") {
-    stop("Server did not respond with JSON")
-  }
-  
+
   # prepare return object
-  structure(
+  if (returnRaw) {
+    return(response)
+  }
+
+  if (http_type(response) == "application/json") {
+    data <- fromJSON(content(response, as = "text", encoding = "UTF-8"))
+  } else {
+    data <- NULL
+  }
+
+  return(structure(
     list(
-      data = fromJSON(content(response, as = "text", encoding = "UTF-8")),
+      data = data,
       duration = response$times["total"],
-      object = response,
+      httr = response,
       userId = response$headers$`x-user-id`,
       version = response$headers$`x-dbc-version`
     ),
     class = "DBCResponse"
-  )
+  ))
+}
+
+dbc_attachments_upload <- function(dbc, projectId, tableId, recordId, path, fileName = NULL, overwrite = FALSE) {
+  if (is.null(fileName)) {
+    fileName <- basename(path)
+  }
+  
+  fileName <- curlEscape(fileName)
+  
+  return(dbc_request(dbc,
+                     paste("projects", projectId, "tables", tableId, "records", recordId, "attachments", fileName, sep = "/"),
+                     "POST",
+                     query = switch(overwrite, list("overwrite" = "true"), NULL),
+                     body = list("file" = upload_file(path)),
+                     encode = "multipart",
+                     autoEncode = FALSE))
 }
 ```
+
+Example for file upload, attachment to record #61 in table #12 in project #5:
+
+```R
+dbc <- dbc_init("https://...", "...")
+dbc_attachments_upload(dbc, "5", "12", "61", "C:/Users/Charles/Desktop/Bibliographie.pdf", overwrite = TRUE)
+```
+
+The file will be uploaded as `Bibliographie.pdf`, a different name could be specified using the `fileName` parameter.
