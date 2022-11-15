@@ -469,7 +469,7 @@ Request payload:
         "14": "VGZ",
         "15": "Veganz AG"
       },
-      "comment": "This record was through the API.",
+      "comment": "This record was created through the API.",
       "flag": true,
       "assignee": 4
     },
