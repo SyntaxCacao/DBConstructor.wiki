@@ -730,7 +730,7 @@ dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FAL
     cat(method, url, fill = TRUE)
   }
 
-  if (autoEncode && ! is.null(body) && body != FALSE && ! is.string(body)) {
+  if (autoEncode && ! is.null(body) && ! identical(body, FALSE) && ! is.string(body)) {
     body <- toJSON(body)
   }
 
