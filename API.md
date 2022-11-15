@@ -731,7 +731,11 @@ dbc_request <- function(dbc, path = "", method = "GET", query = NULL, body = FAL
   }
 
   if (autoEncode && ! is.null(body) && ! identical(body, FALSE) && ! is.string(body)) {
-    body <- toJSON(body)
+    # auto_unbox is supposed to prevent toJSON from putting e.g. strings in an array
+    # https://cran.r-project.org/web/packages/jsonlite/jsonlite.pdf
+    # alternative would be to drop auto_unbox and use unbox() to surround all values
+    # that are no supposed to become arrays
+    body <- toJSON(body, auto_unbox = TRUE)
   }
 
   # REQUEST
