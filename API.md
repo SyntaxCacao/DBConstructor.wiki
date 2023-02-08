@@ -522,7 +522,7 @@ Response contains, in addition to all the attributes described for the records l
 
 Changes a given record.
 
-Deletion means in this context, so to say, moving the record to the bin. Records that were deleted this way can be restored. For actual, permanent deletion, have a look at the `DELETE` method.
+Deletion means in this context, so to say, moving the record to the bin. Records that were deleted this way can be restored. Refer to the `DELETE` method for actual, permanent deletion.
 
 **Permission required:** project/read for assigning, flagging and commenting, project/write for changing values, deleting and restoring
 
